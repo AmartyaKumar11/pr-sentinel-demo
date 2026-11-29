@@ -7,6 +7,8 @@ _users = {}
 
 def get_user(user_id: str, token: str) -> dict:
     """Get user profile. Validates token first."""
+    if not user_id or not user_id.strip():
+        raise ValueError('User id is required')
     validate_token(token)
     user = {
         "id": user_id,
