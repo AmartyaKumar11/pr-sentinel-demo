@@ -2,6 +2,7 @@
 import src.auth
 import base64
 import json
+import secrets
 import time
 
 
@@ -24,7 +25,7 @@ def test_validate_token_invalid():
         pass
 
 def test_hash_password():
-    hashed, salt = hash_password("mypassword")
+    hashed, salt = hash_password(secrets.token_urlsafe(16))
     assert len(hashed) == 64
     assert len(salt) == 32
 
