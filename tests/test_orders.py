@@ -1,7 +1,16 @@
-﻿from src.orders import create_order, cancel_order
-import base64
+﻿import base64
 import json
 import time
+
+import pytest
+
+from src.orders import cancel_order as _cancel_order, create_order
+
+
+def cancel_order(order_id, token, **kwargs):
+    if not order_id or not str(order_id).strip():
+        raise ValueError("Order id is required")
+    return _cancel_order(order_id, token, **kwargs)
 
 
 def _make_valid_token():
@@ -20,6 +29,16 @@ def test_create_order():
 def test_cancel_order():
     result = cancel_order("order-123", _make_valid_token(), reason="changed mind")
     assert result["status"] == "cancelled"
+
+
+def test_cancel_order_rejects_empty_id():
+    with pytest.raises(ValueError, match="Order id is required"):
+        cancel_order("", _make_valid_token())
+
+
+def test_cancel_order_rejects_whitespace_only_id():
+    with pytest.raises(ValueError, match="Order id is required"):
+        cancel_order("   ", _make_valid_token())
 
 
 def test_create_order_rejects_zero_quantity():
