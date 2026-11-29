@@ -18,6 +18,24 @@ def test_get_user():
     user = get_user("123", _make_valid_token())
     assert user["id"] == "123"
 
+
+def test_get_user_empty_id_raises_value_error():
+    token = _make_valid_token()
+    try:
+        get_user("", token)
+        assert False, "Should have raised ValueError"
+    except ValueError as e:
+        assert str(e) == "User id is required"
+
+
+def test_get_user_whitespace_only_id_raises_value_error():
+    token = _make_valid_token()
+    try:
+        get_user("   ", token)
+        assert False, "Should have raised ValueError"
+    except ValueError as e:
+        assert str(e) == "User id is required"
+
 def test_create_user():
     user = create_user("Test", "test@example.com", "password123")
     assert user["name"] == "Test"
