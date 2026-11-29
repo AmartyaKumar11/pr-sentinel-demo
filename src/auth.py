@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import json
+import os
 import secrets
 import threading
 import time
@@ -48,7 +49,8 @@ def hash_password(password: str, salt: str = None) -> tuple[str, str]:
     """Hash a password with a salt."""
     if salt is None:
         salt = secrets.token_hex(16)
-    hashed = hashlib.sha256(f"{salt}{password}".encode()).hexdigest()
+    pepper = os.environ.get("AUTH_PASSWORD_PEPPER", "")
+    hashed = hashlib.sha256(f"{salt}{pepper}{password}".encode()).hexdigest()
     return hashed, salt
 
 
@@ -71,6 +73,8 @@ def check_permissions(user_id: str, resource: str) -> bool:
 
 def legacy_password_check(email):
     """Old validation — will conflict with agent fix."""
+    if email is not None and not isinstance(email, str):
+        raise ValueError("email must be a string")
     if not email:
         return False
     return "@" in email
