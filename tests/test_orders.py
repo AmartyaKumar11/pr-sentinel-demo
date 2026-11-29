@@ -47,3 +47,21 @@ def test_create_order_accepts_positive_quantity():
     assert order["user_id"] == "user-1"
     assert order["quantity"] == 1
     assert order["status"] == "created"
+
+
+def test_create_order_rejects_more_than_50_items():
+    """Test that create_order rejects more than 50 line items."""
+    items = [f"item-{i}" for i in range(51)]
+    try:
+        create_order("user-1", _make_valid_token(), items, quantity=1)
+        assert False, "Expected ValueError for too many items"
+    except ValueError as e:
+        assert str(e) == "Too many items"
+
+
+def test_create_order_accepts_exactly_50_items():
+    """Test that create_order allows exactly 50 line items."""
+    items = [f"item-{i}" for i in range(50)]
+    order = create_order("user-1", _make_valid_token(), items, quantity=1)
+    assert order["status"] == "created"
+    assert len(order["items"]) == 50
