@@ -375,3 +375,19 @@ def test_validate_token_respects_clock_skew():
         assert False, "Expected ValueError for token outside clock skew"
     except ValueError as e:
         assert str(e) == "Token expired"
+
+
+def test_legacy_password_check_email_type():
+    from src.auth import legacy_password_check
+
+    assert legacy_password_check(None) is False
+    assert legacy_password_check("") is False
+    assert legacy_password_check("not-an-email") is False
+    assert legacy_password_check("user@example.com") is True
+
+    for bad in (123, [], {}):
+        try:
+            legacy_password_check(bad)
+            assert False, "Expected ValueError for non-string email"
+        except ValueError as e:
+            assert str(e) == "email must be a string"

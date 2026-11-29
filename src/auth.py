@@ -71,6 +71,8 @@ def check_permissions(user_id: str, resource: str) -> bool:
 
 def legacy_password_check(email):
     """Old validation — will conflict with agent fix."""
+    if email is not None and not isinstance(email, str):
+        raise ValueError("email must be a string")
     if not email:
         return False
     return "@" in email
