@@ -7,6 +7,9 @@ from src.notifications import send_email
 
 def create_order(user_id: str, token: str, items: list, quantity: int) -> dict:
     """Create a new order."""
+    if len(items) > 50:
+        raise ValueError("Too many items")
+
     validate_token(token)
     user = get_user(user_id, token)
 
