@@ -308,12 +308,41 @@ def test_check_permissions_rejects_resource_without_colon():
         assert "namespaced" in str(e).lower() or ":" in str(e)
 
 
+def test_check_permissions_rejects_resource_with_empty_id():
+    """Test that check_permissions rejects resource with empty id part."""
+    from src.auth import check_permissions
+
+    try:
+        check_permissions("user-1", "repo:")
+        assert False, "Expected ValueError for resource with empty id"
+    except ValueError as e:
+        assert str(e) == "resource must have a non-empty type and id (e.g. 'type:id')"
+
+
+def test_check_permissions_rejects_resource_with_empty_type():
+    """Test that check_permissions rejects resource with empty type part."""
+    from src.auth import check_permissions
+
+    try:
+        check_permissions("user-1", ":123")
+        assert False, "Expected ValueError for resource with empty type"
+    except ValueError as e:
+        assert str(e) == "resource must have a non-empty type and id (e.g. 'type:id')"
+
+
 def test_check_permissions_accepts_valid_namespaced_resource():
     """Test that check_permissions returns True for valid namespaced resource."""
     from src.auth import check_permissions
     
     result = check_permissions("user-1", "repo:123")
     assert result is True
+
+
+def test_check_permissions_accepts_valid_type_and_id_parts():
+    """Test that valid type:id resources are allowed without error."""
+    from src.auth import check_permissions
+
+    assert check_permissions("user-1", "dashboard:read") is True
 
 
 def test_check_permissions_does_not_raise_on_valid_input():
