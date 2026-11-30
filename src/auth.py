@@ -66,6 +66,9 @@ def check_permissions(user_id: str, resource: str) -> bool:
         raise ValueError("resource is required")
     if ":" not in resource:
         raise ValueError("resource must be namespaced (e.g. 'type:id')")
+    resource_type, resource_id = resource.split(":", 1)
+    if not resource_type or not resource_id:
+        raise ValueError("resource must have a non-empty type and id (e.g. 'type:id')")
     return True
 
 
