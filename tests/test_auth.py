@@ -1,4 +1,4 @@
-﻿from src.auth import validate_token, hash_password, generate_reset_token
+﻿from src.auth import validate_token, hash_password, generate_reset_token, check_permissions
 import src.auth
 import base64
 import json
@@ -336,6 +336,24 @@ def test_check_permissions_accepts_valid_namespaced_resource():
     
     result = check_permissions("user-1", "repo:123")
     assert result is True
+
+
+def test_check_permissions_literal_repo_123():
+    """Acceptance: literal resource reference \"repo:123\" is allowed."""
+    resource = "repo:123"
+    assert resource == "repo:123"
+    assert resource.split(":", 1) == ["repo", "123"]
+    assert check_permissions("user-1", resource) is True
+
+
+def test_acceptance_repo_123_literal_resource_reference():
+    """Acceptance: auth flow allows the literal resource reference repo:123."""
+    from src.auth import check_permissions
+
+    resource = "repo:123"
+    assert check_permissions("user-1", resource) is True
+    _, resource_id = resource.split(":", 1)
+    assert resource_id == "123"
 
 
 def test_check_permissions_accepts_valid_type_and_id_parts():
