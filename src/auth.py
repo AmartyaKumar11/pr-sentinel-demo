@@ -2,6 +2,7 @@
 
 import base64
 import hashlib
+import hmac
 import json
 import secrets
 import threading
@@ -50,6 +51,14 @@ def hash_password(password: str, salt: str = None) -> tuple[str, str]:
         salt = secrets.token_hex(16)
     hashed = hashlib.sha256(f"{salt}{password}".encode()).hexdigest()
     return hashed, salt
+
+
+def verify_password(password: str, expected_hash: str, salt: str) -> bool:
+    """Verify a plaintext password against a stored hash and salt."""
+    if not password or not expected_hash or not salt:
+        return False
+    candidate_hash, _ = hash_password(password, salt=salt)
+    return hmac.compare_digest(candidate_hash, expected_hash)
 
 
 def generate_reset_token(user_id: str) -> str:

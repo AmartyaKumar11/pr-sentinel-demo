@@ -422,3 +422,29 @@ def test_validate_token_respects_clock_skew():
         assert False, "Expected ValueError for token outside clock skew"
     except ValueError as e:
         assert str(e) == "Token expired"
+
+
+def test_verify_password_matches_valid_password():
+    """Test that verify_password returns True for a matching password."""
+    from src.auth import verify_password
+
+    hashed, salt = hash_password("s3cr3t-password")
+    assert verify_password("s3cr3t-password", hashed, salt) is True
+
+
+def test_verify_password_rejects_wrong_password():
+    """Test that verify_password returns False for a non-matching password."""
+    from src.auth import verify_password
+
+    hashed, salt = hash_password("s3cr3t-password")
+    assert verify_password("wrong-password", hashed, salt) is False
+
+
+def test_verify_password_rejects_empty_inputs():
+    """Test that verify_password returns False when password, hash, or salt is empty."""
+    from src.auth import verify_password
+
+    hashed, salt = hash_password("s3cr3t-password")
+    assert verify_password("", hashed, salt) is False
+    assert verify_password("s3cr3t-password", "", salt) is False
+    assert verify_password("s3cr3t-password", hashed, "") is False
