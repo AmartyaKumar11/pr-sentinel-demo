@@ -1,3 +1,5 @@
+import pytest
+
 from src.users import get_user, create_user, update_profile, deactivate_user
 
 import src.users as users
@@ -17,6 +19,27 @@ def _make_valid_token():
 def test_get_user():
     user = get_user("123", _make_valid_token())
     assert user["id"] == "123"
+
+
+def test_get_user_rejects_id_longer_than_64_chars():
+    token = _make_valid_token()
+    long_id = "a" * 65
+    with pytest.raises(ValueError, match="User id is too long"):
+        get_user(long_id, token)
+
+
+def test_get_user_accepts_id_exactly_64_chars():
+    token = _make_valid_token()
+    user_id = "a" * 64
+    user = get_user(user_id, token)
+    assert user["id"] == user_id
+
+
+def test_get_user_accepts_normal_id():
+    token = _make_valid_token()
+    user = get_user("alice", token)
+    assert user["id"] == "alice"
+
 
 def test_create_user():
     user = create_user("Test", "test@example.com", "password123")
