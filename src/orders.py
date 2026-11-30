@@ -27,5 +27,7 @@ def create_order(user_id: str, token: str, items: list, quantity: int) -> dict:
 
 def cancel_order(order_id: str, token: str, reason: str = "") -> dict:
     """Cancel an existing order."""
+    if not (order_id or "").strip():
+        raise ValueError("Order id is required")
     validate_token(token)
     return {"id": order_id, "status": "cancelled", "reason": reason}
