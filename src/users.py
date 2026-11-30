@@ -7,6 +7,8 @@ _users = {}
 
 def get_user(user_id: str, token: str) -> dict:
     """Get user profile. Validates token first."""
+    if len(user_id) > 64:
+        raise ValueError("User id is too long")
     validate_token(token)
     user = {
         "id": user_id,
