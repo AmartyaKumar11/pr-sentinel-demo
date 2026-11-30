@@ -2,6 +2,7 @@
 import base64
 import json
 import time
+import pytest
 
 
 def _make_valid_token():
@@ -47,3 +48,30 @@ def test_create_order_accepts_positive_quantity():
     assert order["user_id"] == "user-1"
     assert order["quantity"] == 1
     assert order["status"] == "created"
+
+
+def test_cancel_order_rejects_empty_order_id():
+    with pytest.raises(ValueError):
+        cancel_order("", _make_valid_token())
+
+
+def test_cancel_order_rejects_whitespace_only_order_id():
+    with pytest.raises(ValueError):
+        cancel_order("   ", _make_valid_token())
+
+
+def test_cancel_order_rejects_tab_newline_only_order_id():
+    with pytest.raises(ValueError):
+        cancel_order("\t\n", _make_valid_token())
+
+
+def test_cancel_order_valid_id_returns_cancelled():
+    result = cancel_order("order-123", _make_valid_token())
+    assert result["status"] == "cancelled"
+    assert result["id"] == "order-123"
+
+
+def test_cancel_order_empty_id_error_message():
+    with pytest.raises(ValueError) as error:
+        cancel_order("", _make_valid_token())
+    assert str(error.value) == "Order id is required"
