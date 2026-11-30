@@ -1,0 +1,39 @@
+import pytest
+
+from src.invoices import bill_user, bill_late_fee
+
+
+def test_bill_user_returns_correct_structure():
+    result = bill_user("user-123", 100.0)
+    assert result["user_id"] == "user-123"
+    assert result["amount"] == 100.0
+
+
+def test_bill_user_rounds_amount():
+    result = bill_user("user-456", 123.456)
+    assert result["user_id"] == "user-456"
+    assert result["amount"] == 123.46
+
+
+def test_bill_user_raises_on_negative_amount():
+    with pytest.raises(ValueError) as excinfo:
+        bill_user("user-789", -10.0)
+    assert str(excinfo.value) == "value must not be negative"
+
+
+def test_bill_late_fee_returns_correct_structure():
+    result = bill_late_fee("user-123", 100.0)
+    assert result["user_id"] == "user-123"
+    assert result["amount"] == 110.0
+
+
+def test_bill_late_fee_rounds_amount():
+    result = bill_late_fee("user-456", 100.123)
+    assert result["user_id"] == "user-456"
+    assert result["amount"] == 110.14
+
+
+def test_bill_late_fee_raises_on_negative_amount():
+    with pytest.raises(ValueError) as excinfo:
+        bill_late_fee("user-789", -10.0)
+    assert str(excinfo.value) == "value must not be negative"
