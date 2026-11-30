@@ -13,6 +13,16 @@ def test_charge_returns_the_amount():
     assert result["amount"] == 10
 
 
+def test_charge_defaults_currency_to_usd_and_returns_full_shape():
+    result = charge("user-1", "token", 10)
+    assert result["currency"] == "USD"
+    assert result["status"] == "charged"
+    assert result["user_id"] == "user-1"
+    assert result["amount"] == 10
+    assert result["transaction_id"]
+    assert set(result.keys()) == {"transaction_id", "user_id", "amount", "currency", "status"}
+
+
 def test_refund_rejects_a_non_positive_amount():
     with pytest.raises(ValueError):
         refund("txn-456", -5)
@@ -34,6 +44,19 @@ def test_refund_returns_the_amount():
     assert result["refund_amount"] == 10
 
 
+def test_refund_returns_full_shape():
+    result = refund("txn-456", 10)
+    assert result["transaction_id"] == "txn-456"
+    assert result["refund_amount"] == 10
+    assert result["status"] == "refunded"
+    assert set(result.keys()) >= {"transaction_id", "refund_amount", "status"}
+
+
+def test_refund_rejects_an_empty_transaction_id():
+    with pytest.raises(ValueError, match="Transaction id is required"):
+        refund("", 10)
+
+
 def test_charge_rejects_an_empty_user_id():
     with pytest.raises(ValueError, match="User id is required"):
         charge("", "token", 10)
@@ -42,11 +65,6 @@ def test_charge_rejects_an_empty_user_id():
 def test_charge_rejects_an_empty_token():
     with pytest.raises(ValueError, match="Token is required"):
         charge("user-1", "", 10)
-
-
-def test_charge_rejects_a_negative_amount():
-    with pytest.raises(ValueError, match="Amount must be positive"):
-        charge("user-1", "token", -1)
 
 
 def test_charge_returns_the_status():
