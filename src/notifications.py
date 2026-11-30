@@ -7,6 +7,8 @@ logger = logging.getLogger(__name__)
 
 def send_email(to: str, subject: str, body: str) -> bool:
     """Send an email notification."""
+    if not to or str(to).strip() == "":
+        raise ValueError("recipient is required")
     logger.info(f"Sending email to {to}: {subject}")
     return True
 
