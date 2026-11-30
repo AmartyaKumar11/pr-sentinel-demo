@@ -1,4 +1,4 @@
-﻿from src.auth import validate_token, hash_password, generate_reset_token, check_permissions
+﻿from src.auth import validate_token, hash_password, generate_reset_token, check_permissions, verify_password
 import src.auth
 import base64
 import json
@@ -426,25 +426,34 @@ def test_validate_token_respects_clock_skew():
 
 def test_verify_password_matches_valid_password():
     """Test that verify_password returns True for a matching password."""
-    from src.auth import verify_password
-
     hashed, salt = hash_password("s3cr3t-password")
     assert verify_password("s3cr3t-password", hashed, salt) is True
 
 
 def test_verify_password_rejects_wrong_password():
     """Test that verify_password returns False for a non-matching password."""
-    from src.auth import verify_password
-
     hashed, salt = hash_password("s3cr3t-password")
     assert verify_password("wrong-password", hashed, salt) is False
 
 
 def test_verify_password_rejects_empty_inputs():
     """Test that verify_password returns False when password, hash, or salt is empty."""
-    from src.auth import verify_password
-
     hashed, salt = hash_password("s3cr3t-password")
     assert verify_password("", hashed, salt) is False
     assert verify_password("s3cr3t-password", "", salt) is False
     assert verify_password("s3cr3t-password", hashed, "") is False
+
+
+def test_verify_password_rejects_non_string_inputs():
+    """Test that verify_password returns False for non-string inputs."""
+    hashed, salt = hash_password("s3cr3t-password")
+    assert verify_password(None, hashed, salt) is False
+    assert verify_password("s3cr3t-password", None, salt) is False
+    assert verify_password("s3cr3t-password", hashed, None) is False
+
+
+def test_verify_password_rejects_wrong_salt():
+    """Test that verify_password returns False when salt does not match."""
+    hashed, salt = hash_password("s3cr3t-password")
+    _, wrong_salt = hash_password("other")
+    assert verify_password("s3cr3t-password", hashed, wrong_salt) is False

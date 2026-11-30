@@ -57,6 +57,8 @@ def verify_password(password: str, expected_hash: str, salt: str) -> bool:
     """Verify a plaintext password against a stored hash and salt."""
     if not password or not expected_hash or not salt:
         return False
+    if not isinstance(password, str) or not isinstance(expected_hash, str) or not isinstance(salt, str):
+        return False
     candidate_hash, _ = hash_password(password, salt=salt)
     return hmac.compare_digest(candidate_hash, expected_hash)
 
