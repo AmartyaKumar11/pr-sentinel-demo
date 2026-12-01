@@ -37,3 +37,18 @@ def test_bill_late_fee_raises_on_negative_amount():
     with pytest.raises(ValueError) as excinfo:
         bill_late_fee("user-789", -10.0)
     assert str(excinfo.value) == "value must not be negative"
+
+
+def test_bill_user_raises_on_empty_user_id():
+    with pytest.raises(ValueError, match="user_id is required"):
+        bill_user("", 10.0)
+
+
+def test_bill_user_raises_on_whitespace_user_id():
+    for bad_id in ("   ", "\t\n"):
+        with pytest.raises(ValueError, match="user_id is required"):
+            bill_user(bad_id, 10.0)
+
+
+def test_bill_user_valid_call_unchanged():
+    assert bill_user("user-123", 42.567) == {"user_id": "user-123", "amount": 42.57}
