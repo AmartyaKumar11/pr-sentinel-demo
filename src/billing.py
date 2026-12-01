@@ -22,6 +22,8 @@ def charge(user_id: str, token: str, amount: float, currency: str = "USD") -> di
 
 def refund(transaction_id: str, amount: float) -> dict:
     """Refund a transaction."""
+    if amount > 10000:
+        raise ValueError("Amount must not exceed 10000")
     if not transaction_id:
         raise ValueError("Transaction id is required")
     if amount <= 0:
