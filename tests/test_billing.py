@@ -70,3 +70,26 @@ def test_charge_rejects_an_empty_token():
 def test_charge_returns_the_status():
     result = charge("user-1", "token", 10)
     assert result["status"] == "charged"
+
+
+def test_refund_rejects_amount_above_limit():
+    with pytest.raises(ValueError, match="Amount must not exceed 10000"):
+        refund("txn-456", 10001)
+
+
+def test_refund_allows_amount_at_limit():
+    result = refund("txn-456", 10000)
+    assert result == {
+        "transaction_id": "txn-456",
+        "refund_amount": 10000,
+        "status": "refunded",
+    }
+
+
+def test_refund_valid_small_amount_unchanged():
+    result = refund("txn-456", 10)
+    assert result == {
+        "transaction_id": "txn-456",
+        "refund_amount": 10,
+        "status": "refunded",
+    }
